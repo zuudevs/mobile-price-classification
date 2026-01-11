@@ -1,14 +1,17 @@
+import os
+import shutil
+
 import pandas as pd
 import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 import kagglehub as kh
-import os
-import shutil
+
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+from report_generator import generate_typst_source, save_and_compile 
 
 
 # ==========================================
@@ -98,6 +101,9 @@ def train_and_evaluate(df):
 
     # F. Evaluasi
     acc = accuracy_score(y_test, y_pred)
+    
+    report_text = classification_report(y_test, y_pred)
+    
     print(f"\n--- HASIL EVALUASI (K={k}) ---")
     print(f"Akurasi: {acc * 100:.2f}%")
     print("\nLaporan Klasifikasi:")
@@ -113,6 +119,18 @@ def train_and_evaluate(df):
     plt.savefig(os.path.join(IMAGE_DIR, 'confusion_matrix.png'))
     print("[INFO] 'confusion_matrix.png' tersimpan.")
     plt.close()
+    print("\n[INFO] Meng-generate laporan Typst...")
+    
+    DOCS_DIR = os.path.dirname(IMAGE_DIR) 
+    
+    typst_code = generate_typst_source(
+        accuracy=acc, 
+        report_text=report_text,
+        image_dir=IMAGE_DIR
+    )
+    
+    # Simpan dan Compile
+    save_and_compile(typst_code, DOCS_DIR)
 
 def main():
     try:
